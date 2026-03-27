@@ -2,10 +2,10 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/Ew36zBjj)
 # Mobil alkalmazásfejlesztés — Projektmunka
 
-> **Hallgató neve:** _[Írd ide a neved]_  
-> **Neptun kód:** _[Írd ide a Neptun kódod]_  
-> **Projekt téma:** _[Írd ide a választott témát]_  
-> **Keretrendszer:** _[Írd ide a választott keretrendszert, pl. Flutter, React Native, SwiftUI, Kotlin Compose]_
+> **Hallgató neve:** _Jenei Bence_  
+> **Neptun kód:** _CWAD1A_  
+> **Projekt téma:** _Szegedi menetrend alkalmazás_  
+> **Keretrendszer:** _Flutter_
 
 ---
 
@@ -13,21 +13,18 @@
 
 ### Előfeltételek
 
-> _[Sorold fel a szükséges eszközöket, pl. Flutter SDK, Android Studio, Xcode, Node.js stb.]_
+> _Flutter SDK, Visual Studio Code_
 
 ### Telepítés és futtatás
 
 ```bash
-git clone <repo-url>
-cd <projekt-mappa>
+git clone https://github.com/mobil-alkalmazasfejlesztes-2026/projektmunka-jeneibencee.git
+cd projektmunka-jeneibencee
 
 # Flutter esetén:
 flutter pub get
 flutter run
 
-# React Native esetén:
-npm install
-npx react-native run-android   # vagy: npx react-native run-ios
 ```
 
 ---
