@@ -65,30 +65,28 @@ A felhasználó a regisztrációs felületen keresztül hozhat létre fiókot. J
 4. A Flutter kliens HTTP klienssel (Dio vagy Http csomag) kommunikál a szerverrel.
 5. Hibakezelés: Validációs hibaüzenetek megjelenítése a felhasználói felületen (Snackbars/Dialogs).
 6. Modern, Material Design 3 alapú reszponzív felület, amely mobilon és weben is konzisztens.
+7. **Design Token rendszer**: Központosított színrendszer, egységes térközök (spacing), tipográfiai skála és lekerekítések következetes használata `AppTokens` segítségével.
+8. **Akadálymentesség**: Platform-specifikus accessibility (`Semantics`), helyes heading-hierarchia és megfelelő (min. 4.5:1) kontrasztarány biztosítása.
+9. **Touch target**: Interaktív elemeknél a minimum 44x44px méretű érintési zóna garantálása.
 
 ---
 
 ## 5. Kliens oldali nézetek (Flutter Screens)
 
-A Flutter alkalmazás az alábbi fő nézeteket tartalmazza:
+A Flutter alkalmazás egy központi tab-alapú navigációt (`MainNavigationScreen`) használ az alábbi fő nézetekkel:
 
-### 5.1. Nyilvános nézetek
+### 5.1. Fő navigációs fülek (Tabs)
 
-- **Home Screen** – Járatok listája kategória szűrővel (TabView)
-- **Route Details Screen** – Megállólista és menetrendi adatok
-- **Login Screen** – Bejelentkezési űrlap
-- **Register Screen** – Regisztrációs űrlap
+- **Home Screen** – Kedvenc járatok listázása és gyorselérés.
+- **Search Screen** – Járatok böngészése kategória alapú szűréssel (Villamos, Troli, Busz).
+- **Favorites Screen** – A felhasználó által megjelölt kedvenc járatok dedikált listája.
+- **Settings Screen** – Alkalmazás beállítások, sötét mód kapcsoló és névjegy.
 
-### 5.2. Bejelentkezett felhasználói nézetek
+### 5.2. Részletes nézetek
 
-- **Review Dialog/Screen** – Értékelés leadása és szerkesztése
-- **Favorites Screen** – A felhasználó által megjelölt kedvenc járatok listája
-
-### 5.3. Admin nézetek
-
-- **Admin Dashboard** – Statisztikák és gyorselérés a kezelőfelületekhez
-- **Line Management** – Járatok és megállók szerkesztése (Form-ok)
-- **Review Moderator** – Beérkezett visszajelzések listázása és törlési opció
+- **Route Details Screen** – Adott járat megállólistája, érkezési idők és timeline nézet.
+- **Review Dialog/Screen** – Értékelés leadása és szerkesztése (bejelentkezés után).
+- **Login/Register Screen** – Hitelesítési felületek.
 
 ---
 
@@ -104,12 +102,14 @@ A rendszer komponensei fejlesztői környezetben az alábbiak szerint futtathat�
 
 ## 7. Mappaszerkezet
 
-A projekt elvárt struktúrája:
+A projekt elvárt struktúrája (Monorepo):
 
 | Mappa / Fájl | Leírás |
 |---|---|
+| `/lib` | Flutter projekt forráskódja (Design, Logic) |
+| `/lib/widgets` | Újrafelhasználható UI komponensek (Architektúra) |
+| `/lib/theme` | Design Tokenek és központi stílusok |
 | `/backend` | Express.js REST API forráskód (Node.js) |
-| `/frontend` | Flutter projekt forráskódja (lib, assets) |
 | `/docs` | Részletes dokumentáció és specifikáció |
 | `/prompts` | Fejlesztés során használt AI promptok |
 | `README.md` | Beállítási és indítási útmutató |

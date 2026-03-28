@@ -1,90 +1,66 @@
-\## 9. Architektúra és Navigáció
+# 9. Architektúra és Navigáció
 
+Az alkalmazás modern Flutter architektúrát követ, ahol a UI komponensek elkülönített fájlokban (`lib/widgets/`) találhatók, a stílusokat pedig egy központi Design Token rendszer irányítja.
 
+---
 
-A Flutter keretrendszer "Minden egy Widget" elvére építve az alkalmazás egy fa struktúrájú komponens-hierarchiát követ, a navigációt pedig egy központosított útvonal-kezelő (Router) irányítja.
+## 9.1. Navigációs struktúra (Tab-based)
 
+A fő navigációt az `IndexedStack` és `NavigationBar` kombinációja látja el a `MainNavigationScreen` keretében. Ez biztosítja az állapotmegőrzést a váltások között és az intuitív felhasználói élményt.
 
+1. **Main Navigation (Főoldal)**:
+    - **Home (Kezdőlap)**: Legfontosabb információk és kedvencek.
+    - **Search (Keresés)**: Globális járatkereső és kategória szűrő.
+    - **Favorites (Kedvencek)**: Dedikált lista a megjelölt járatokhoz.
+    - **Settings (Beállítások)**: Alkalmazás konfiguráció.
 
-\---
+2. **Stack-alapú mélynavigáció**:
+    - Bármely listaelemre kattintva a `Navigator.push` segítségével nyílik meg a **Route Details Screen**.
+    - A visszalépést a rendszer szintű "vissza" gomb vagy az AppBar dedikált gombja biztosítja (`Navigator.pop`).
 
+3. **Hibakezelés**:
+    - Ismeretlen útvonalak esetén a `MaterialApp.onUnknownRoute` egy egyedi hibaoldalt jelenít meg.
 
+---
 
-\### 9.1. Navigációs gráf (Navigation Graph)
+## 9.2. Kliens oldali útvonalak
 
-
-
-A navigáció logikai folyamata a felhasználói interakciók alapján:
-
-
-
-1\. \*\*Indítás (Splash) ➔ Auth Check\*\*
-
-&#x20;  - Ha nincs token: ➔ \*\*Login Screen\*\* ➔ \*\*Register Screen\*\* (opcionális).
-
-&#x20;  - Ha van érvényes token: ➔ \*\*Main Navigation (Home)\*\*.
-
-
-
-2\. \*\*Home Screen Interakciók:\*\*
-
-&#x20;  - Kattintás egy járatra (RouteCard) ➔ \*\*Route Details Screen\*\* (Push).
-
-&#x20;  - Kattintás a "Csillagozásra" ➔ Adatbázis frissítés (nincs váltás).
-
-
-
-3\. \*\*Route Details Screen Interakciók:\*\*
-
-&#x20;  - Kattintás a "Vélemények" gombra ➔ \*\*Review Screen\*\* (Push).
-
-&#x20;  - Kattintás a "Vissza" gombra ➔ \*\*Home Screen\*\* (Pop).
-
-
-
-4\. \*\*Review Screen Interakciók:\*\*
-
-&#x20;  - "Új értékelés" gomb ➔ \*\*Review Modal/Form\*\* (Overlay).
-
-&#x20;  - Mentés/Törlés után ➔ Marad a Review Screen-en (frissítve).
-
-
-
-5\. \*\*Admin Flow (Csak Admin szerepkörrel):\*\*
-
-&#x20;  - Profile View ➔ \*\*Admin Dashboard\*\* (Push).
-
-&#x20;  - Admin Dashboard ➔ \*\*Route/Stop Editor\*\* (Push).
-
-&#x20;  - Szerkesztés után ➔ \*\*Admin Dashboard\*\* (Pop).
-
-
-
-\---
-
-
-
-\### 9.2. Navigációs útvonalak (Named Routes)
-
-
-
-A Flutter `MaterialApp` routerében definiált elérési utak:
-
-
-
-| Útvonal neve | Képernyő (Widget) | Hozzáférés |
-
+| Képernyő (Widget) | Navigáció típusa | Hozzáférés |
 |---|---|---|
+| `MainNavigationScreen` | Root (Tabs) | Nyilvános |
+| `HomeScreen` | Tab 0 | Nyilvános |
+| `SearchScreen` | Tab 1 | Nyilvános |
+| `FavoritesScreen` | Tab 2 | Regisztrált |
+| `SettingsScreen` | Tab 3 | Nyilvános |
+| `RouteDetailsScreen` | Push (Stack) | Nyilvános |
 
-| `/` | `SplashScreen` | Nyilvános |
+---
 
-| `/login` | `LoginScreen` | Nyilvános |
+# 10. Design System & Tokenek
 
-| `/home` | `MainNavigation` | Regisztrált |
+Az alkalmazás vizuális konzisztenciáját a `lib/theme/design_tokens.dart` fájlban definiált `AppTokens` osztály biztosítja.
 
-| `/route\_details` | `RouteDetailScreen` | Nyilvános/Regisztrált |
+## 10.1. Token típusok
+- **Színek**: Elsődleges kék, másodlagos árnyalatok, státusz színek (hiba, siker).
+- **Térközök**: `spacingXS` (4px) - `spacingXXL` (48px) skála.
+- **Tipográfia**: Standardizált méretek a `display`, `headline`, `title` és `body` stílusokhoz.
+- **Formák**: `radiusS` (4px) - `radiusXXL` (24px) borderradius értékek.
 
-| `/reviews` | `ReviewScreen` | Regisztrált |
+## 10.2. Újrafelhasználható Komponensek
+Legalább 6 önálló komponens biztosítja a moduláris felépítést:
+1. `RouteCard`: Járatmegjelenítő kártya listákhoz.
+2. `FavoriteButton`: Akadálymentes kedvenc-toggle gomb.
+3. `StopItem`: Timeline-alapú megálló megjelenítő.
+4. `CategoryChip`: Választható szűrőelem ikonnal.
+5. `ActionButton`: Egységesített, touch-barát (56px magas) akció gomb.
+6. `AppSectionHeader`: Szemantikus címsor szekciókhoz.
 
-| `/admin` | `AdminDashboard` | Csak Admin |
+---
 
+# 11. Akadálymentesség (Accessibility)
+
+Az alkalmazás kiemelt figyelmet fordít az akadálymentes használatra:
+- **Semantics**: Interaktív elemeknél egyedi címkék és állapotjelzések (pl. `isToggled`, `button: true`).
+- **Heading Hierarchy**: A képernyők logikus címsor-hierarchiát követnek (`headlineMedium` -> `titleLarge` -> `body`).
+- **Touch Targets**: Minden kattintható felület garantáltan legalább 44x44px méretű (fő gombok 56px).
+- **Contrast**: A színpaletta megfelel a WCAG 2.1 AA szintű kontraszt elvárásainak.
