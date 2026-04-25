@@ -1,115 +1,110 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'route_details_screen.dart';
 import '../widgets/route_card.dart';
 import '../widgets/app_section_header.dart';
 import '../theme/design_tokens.dart';
+import '../providers/route_provider.dart';
+import '../models/models.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final routesAsyncValue = ref.watch(routesProvider);
+
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const AppSectionHeader(
-              title: 'SzeMenet',
-              subtitle: 'Szegedi közösségi közlekedés',
-              showDivider: true,
-            ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(AppTokens.spacingM, AppTokens.spacingM, AppTokens.spacingM, 0),
-              child: Text(
-                'Kedvenc járatok',
-                style: TextStyle(
-                  fontSize: AppTokens.fontTitle,
-                  fontWeight: FontWeight.bold,
+        child: RefreshIndicator(
+          onRefresh: () async => ref.refresh(routesProvider),
+          child: CustomScrollView(
+            slivers: [
+              const SliverToBoxAdapter(
+                child: AppSectionHeader(
+                  title: 'SzeMenet',
+                  subtitle: 'Szegedi közösségi közlekedés',
+                  showDivider: true,
                 ),
               ),
-            ),
-            Expanded(
-              child: _buildRouteList(context),
-            ),
-          ],
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(AppTokens.spacingM, AppTokens.spacingM, AppTokens.spacingM, 0),
+                  child: Text(
+                    'Legutóbbi járatok',
+                    style: TextStyle(
+                      fontSize: AppTokens.fontTitle,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+              routesAsyncValue.when(
+                data: (routes) {
+                  if (routes.isEmpty) {
+                    return const SliverFillRemaining(
+                      child: Center(child: Text('Nincsenek elérhető járatok.')),
+                    );
+                  }
+                  return _buildRouteSliverList(context, routes);
+                },
+                loading: () => const SliverFillRemaining(
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+                error: (err, stack) => SliverFillRemaining(
+                  child: Center(child: Text('Hiba történt: $err')),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildRouteList(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final bool isWideScreen = constraints.maxWidth > 600;
+  Widget _buildRouteSliverList(BuildContext context, List<RouteModel> routes) {
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.spacingS),
+      sliver: LayoutBuilder(
+        builder: (context, constraints) {
+          final bool isWideScreen = constraints.maxWidth > 600;
 
-        if (isWideScreen) {
-          return GridView.builder(
-            padding: const EdgeInsets.symmetric(vertical: AppTokens.spacingS),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: 2.8,
-            ),
-            itemCount: _mockRoutes.length,
-            itemBuilder: (context, index) {
-              return RouteCard(
-                routeData: _mockRoutes[index],
-                onTap: () => _navigateToDetails(context, _mockRoutes[index]),
-              );
-            },
-          );
-        } else {
-          return ListView.builder(
-            padding: const EdgeInsets.symmetric(vertical: AppTokens.spacingS),
-            itemCount: _mockRoutes.length,
-            itemBuilder: (context, index) {
-              return RouteCard(
-                routeData: _mockRoutes[index],
-                onTap: () => _navigateToDetails(context, _mockRoutes[index]),
-              );
-            },
-          );
-        }
-      },
+          if (isWideScreen) {
+            return SliverGrid(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 2.8,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (context, index) => RouteCard(
+                  route: routes[index],
+                  onTap: () => _navigateToDetails(context, routes[index]),
+                ),
+                childCount: routes.length,
+              ),
+            );
+          } else {
+            return SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) => RouteCard(
+                  route: routes[index],
+                  onTap: () => _navigateToDetails(context, routes[index]),
+                ),
+                childCount: routes.length,
+              ),
+            );
+          }
+        },
+      ),
     );
   }
 
-  void _navigateToDetails(BuildContext context, Map<String, dynamic> routeData) {
+  void _navigateToDetails(BuildContext context, RouteModel route) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => RouteDetailsScreen(routeData: routeData),
+        builder: (context) => RouteDetailsScreen(route: route),
       ),
     );
   }
 }
-
-final List<Map<String, dynamic>> _mockRoutes = [
-  {
-    'id': 'r1',
-    'number': '2',
-    'name': 'Európa liget - Szeged vasútállomás',
-    'type': 'tram',
-    'color': Colors.yellow.shade700,
-    'nextDeparture': '2 perc',
-    'isFavorite': true,
-  },
-  {
-    'id': 'r2',
-    'number': '19',
-    'name': 'Tarján - Makkosház',
-    'type': 'trolley',
-    'color': Colors.green.shade600,
-    'nextDeparture': '5 perc',
-    'isFavorite': false,
-  },
-  {
-    'id': 'r3',
-    'number': '72A',
-    'name': 'Mars tér - Erdélyi tér',
-    'type': 'bus',
-    'color': Colors.blue.shade600,
-    'nextDeparture': '8 perc',
-    'isFavorite': false,
-  },
-];

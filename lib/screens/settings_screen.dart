@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/app_section_header.dart';
 import '../theme/design_tokens.dart';
+import 'admin_routes_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -43,6 +44,18 @@ class SettingsScreen extends StatelessWidget {
                     title: 'Értesítések',
                     subtitle: 'Forgalmi változások és hírek',
                     onTap: () {},
+                  ),
+                  _buildSettingsTile(
+                    context,
+                    icon: Icons.admin_panel_settings_outlined,
+                    title: 'Adminisztráció',
+                    subtitle: 'Járatok szerkesztése (Diszpécser)',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const AdminRoutesScreen()),
+                      );
+                    },
                   ),
                   const Divider(),
                   _buildSettingsTile(

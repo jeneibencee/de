@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'theme/app_theme.dart';
 import 'screens/main_navigation_screen.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 void main() {
-  runApp(const SzeMenetApp());
+  runApp(const ProviderScope(child: SzeMenetApp()));
 }
 
 class SzeMenetApp extends StatelessWidget {

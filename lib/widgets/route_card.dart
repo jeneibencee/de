@@ -1,21 +1,35 @@
 import 'package:flutter/material.dart';
 import '../theme/design_tokens.dart';
+import '../models/models.dart';
 import 'favorite_button.dart';
 
 class RouteCard extends StatelessWidget {
-  final Map<String, dynamic> routeData;
+  final RouteModel route;
   final VoidCallback onTap;
 
   const RouteCard({
     super.key,
-    required this.routeData,
+    required this.route,
     required this.onTap,
   });
+
+  Color _getRouteColor(String type) {
+    switch (type.toLowerCase()) {
+      case 'tram':
+        return Colors.yellow.shade700;
+      case 'trolley':
+        return Colors.green.shade600;
+      case 'bus':
+        return Colors.blue.shade600;
+      default:
+        return Colors.grey;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '${routeData['number']} járat: ${routeData['name']}',
+      label: '${route.routeNumber} járat: ${route.description}',
       button: true,
       hint: 'Érintse meg a részletekért',
       child: Card(
@@ -35,12 +49,12 @@ class RouteCard extends StatelessWidget {
                   width: 60,
                   height: 60,
                   decoration: BoxDecoration(
-                    color: routeData['color'] as Color,
+                    color: _getRouteColor(route.type),
                     borderRadius: BorderRadius.circular(AppTokens.radiusL),
                   ),
                   alignment: Alignment.center,
                   child: Text(
-                    routeData['number'] as String,
+                    route.routeNumber,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -55,7 +69,7 @@ class RouteCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        routeData['name'] as String,
+                        route.description,
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
@@ -64,7 +78,7 @@ class RouteCard extends StatelessWidget {
                       ),
                       const SizedBox(height: AppTokens.spacingXS),
                       Text(
-                        'Következő: ${routeData['nextDeparture']}',
+                        route.type.toUpperCase(),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
@@ -74,7 +88,7 @@ class RouteCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppTokens.spacingS),
                 FavoriteButton(
-                  isFavorite: routeData['isFavorite'] ?? false,
+                  isFavorite: false, // Will be implemented with a real favorite state later
                   onToggle: () {
                     // Kedvenc állapot kezelése
                   },

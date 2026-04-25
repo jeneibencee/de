@@ -1,20 +1,47 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../widgets/category_chip.dart';
 import '../widgets/app_section_header.dart';
 import '../theme/design_tokens.dart';
+import '../providers/route_provider.dart';
+import '../widgets/route_card.dart';
+import 'route_details_screen.dart';
+import '../models/models.dart';
 
-class SearchScreen extends StatefulWidget {
+class SearchScreen extends ConsumerWidget {
   const SearchScreen({super.key});
 
-  @override
-  State<SearchScreen> createState() => _SearchScreenState();
-}
+  String _mapLabelToType(String label) {
+    switch (label) {
+      case 'Villamos':
+        return 'tram';
+      case 'Trolibusz':
+        return 'trolley';
+      case 'Autóbusz':
+        return 'bus';
+      default:
+        return 'all';
+    }
+  }
 
-class _SearchScreenState extends State<SearchScreen> {
-  String _selectedCategory = 'Összes';
+  String _mapTypeToLabel(String type) {
+    switch (type) {
+      case 'tram':
+        return 'Villamos';
+      case 'trolley':
+        return 'Trolibusz';
+      case 'bus':
+        return 'Autóbusz';
+      default:
+        return 'Összes';
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filteredRoutesAsync = ref.watch(filteredRoutesProvider);
+    final selectedFilter = ref.watch(routeFilterProvider);
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -30,6 +57,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 label: 'Járat keresése',
                 textField: true,
                 child: TextField(
+                  onChanged: (value) => ref.read(searchStringProvider.notifier).state = value,
                   decoration: InputDecoration(
                     hintText: 'Járat szám vagy név...',
                     prefixIcon: const Icon(Icons.search),
@@ -48,40 +76,53 @@ class _SearchScreenState extends State<SearchScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppTokens.spacingM),
               child: Row(
                 children: [
-                  CategoryChip(
-                    label: 'Összes',
-                    isSelected: _selectedCategory == 'Összes',
-                    onSelected: () => setState(() => _selectedCategory = 'Összes'),
-                  ),
-                  CategoryChip(
-                    label: 'Villamos',
-                    isSelected: _selectedCategory == 'Villamos',
-                    onSelected: () => setState(() => _selectedCategory = 'Villamos'),
-                    icon: Icons.tram,
-                  ),
-                  CategoryChip(
-                    label: 'Trolibusz',
-                    isSelected: _selectedCategory == 'Trolibusz',
-                    onSelected: () => setState(() => _selectedCategory = 'Trolibusz'),
-                    icon: Icons.directions_bus,
-                  ),
-                  CategoryChip(
-                    label: 'Autóbusz',
-                    isSelected: _selectedCategory == 'Autóbusz',
-                    onSelected: () => setState(() => _selectedCategory = 'Autóbusz'),
-                    icon: Icons.bus_alert,
-                  ),
+                  for (final label in ['Összes', 'Villamos', 'Trolibusz', 'Autóbusz'])
+                    Padding(
+                      padding: const EdgeInsets.only(right: AppTokens.spacingS),
+                      child: CategoryChip(
+                        label: label,
+                        isSelected: _mapTypeToLabel(selectedFilter) == label,
+                        onSelected: () {
+                          ref.read(routeFilterProvider.notifier).setFilter(_mapLabelToType(label));
+                        },
+                        icon: label == 'Villamos'
+                            ? Icons.tram
+                            : label == 'Trolibusz'
+                                ? Icons.directions_bus
+                                : label == 'Autóbusz'
+                                    ? Icons.bus_alert
+                                    : null,
+                      ),
+                    ),
                 ],
               ),
             ),
-            const Spacer(),
-            Center(
-              child: Text(
-                'Kezdj el gépelni a kereséshez',
-                style: TextStyle(color: Colors.grey.shade500),
+            const SizedBox(height: AppTokens.spacingM),
+            Expanded(
+              child: filteredRoutesAsync.when(
+                data: (routes) {
+                  if (routes.isEmpty) {
+                    return const Center(child: Text('Nincs találat.'));
+                  }
+                  return ListView.builder(
+                    itemCount: routes.length,
+                    itemBuilder: (context, index) => RouteCard(
+                      route: routes[index],
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => RouteDetailsScreen(route: routes[index]),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (err, stack) => Center(child: Text('Hiba: $err')),
               ),
             ),
-            const Spacer(),
           ],
         ),
       ),
