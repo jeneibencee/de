@@ -2,13 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/models.dart';
 import '../providers/route_provider.dart';
+import '../providers/auth_provider.dart';
 import '../theme/design_tokens.dart';
+import 'login_screen.dart';
 
 class AdminRoutesScreen extends ConsumerWidget {
   const AdminRoutesScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authProvider).user;
+    if (user == null || user.role != 'admin') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const LoginScreen()),
+          );
+        }
+      });
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
     final routesAsync = ref.watch(routesProvider);
 
     return Scaffold(
