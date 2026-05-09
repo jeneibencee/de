@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../widgets/route_card.dart';
 import '../widgets/app_section_header.dart';
 import '../theme/design_tokens.dart';
+import '../models/models.dart';
 
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
@@ -38,7 +39,7 @@ class FavoritesScreen extends StatelessWidget {
                       itemCount: _favoriteRoutes.length,
                       itemBuilder: (context, index) {
                         return RouteCard(
-                          routeData: _favoriteRoutes[index],
+                          route: _favoriteRoutes[index],
                           onTap: () {
                             // Navigáció a részletekre
                           },
@@ -54,14 +55,11 @@ class FavoritesScreen extends StatelessWidget {
 }
 
 // Mock kedvencek
-final List<Map<String, dynamic>> _favoriteRoutes = [
-  {
-    'id': 'r1',
-    'number': '2',
-    'name': 'Európa liget - Szeged vasútállomás',
-    'type': 'tram',
-    'color': Colors.yellow.shade700,
-    'nextDeparture': '2 perc',
-    'isFavorite': true,
-  },
+final List<RouteModel> _favoriteRoutes = [
+  RouteModel(
+    id: 1,
+    routeNumber: '2',
+    description: 'Európa liget - Szeged vasútállomás',
+    type: 'tram',
+  ),
 ];

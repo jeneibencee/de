@@ -7,6 +7,7 @@ import '../theme/design_tokens.dart';
 import '../models/models.dart';
 import '../providers/review_provider.dart';
 import '../providers/route_provider.dart';
+import '../providers/auth_provider.dart';
 
 class RouteDetailsScreen extends ConsumerWidget {
   final RouteModel route;
@@ -29,6 +30,8 @@ class RouteDetailsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reviewsAsync = ref.watch(reviewsProvider(route.id));
+    final authState = ref.watch(authProvider);
+    final user = authState.user;
     final routeColor = _getRouteColor(route.type);
 
     return Scaffold(
@@ -120,7 +123,7 @@ class RouteDetailsScreen extends ConsumerWidget {
                                 ),
                           // Reviews tab
                           reviewsAsync.when(
-                            data: (reviews) => _buildReviewsList(context, ref, reviews),
+                            data: (reviews) => _buildReviewsList(context, ref, reviews, user),
                             loading: () => const Center(child: CircularProgressIndicator()),
                             error: (e, s) => Center(child: Text('Hiba: $e')),
                           ),
@@ -132,21 +135,27 @@ class RouteDetailsScreen extends ConsumerWidget {
               ),
             ),
             // Akció gomb
-            Padding(
-              padding: const EdgeInsets.all(AppTokens.spacingM),
-              child: ActionButton(
-                label: 'Értékelés írása',
-                onPressed: () => _showAddReviewDialog(context, ref),
-                icon: Icons.comment_outlined,
+            if (user != null)
+              Padding(
+                padding: const EdgeInsets.all(AppTokens.spacingM),
+                child: ActionButton(
+                  label: 'Értékelés írása',
+                  onPressed: () => _showAddReviewDialog(context, ref),
+                  icon: Icons.comment_outlined,
+                ),
+              )
+            else
+              const Padding(
+                padding: EdgeInsets.all(AppTokens.spacingM),
+                child: Text('Értékelés írásához jelentkezz be!'),
               ),
-            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildReviewsList(BuildContext context, WidgetRef ref, List<Review> reviews) {
+  Widget _buildReviewsList(BuildContext context, WidgetRef ref, List<Review> reviews, User? user) {
     if (reviews.isEmpty) {
       return const Center(child: Text('Még nincs értékelés.'));
     }
@@ -168,19 +177,21 @@ class RouteDetailsScreen extends ConsumerWidget {
               ],
             ),
             subtitle: Text(review.comment ?? ''),
-            trailing: PopupMenuButton<String>(
-              onSelected: (val) {
-                if (val == 'edit') {
-                  _showAddReviewDialog(context, ref, existingReview: review);
-                } else if (val == 'delete') {
-                  _confirmDelete(context, ref, review.id);
-                }
-              },
-              itemBuilder: (context) => [
-                const PopupMenuItem(value: 'edit', child: Text('Szerkesztés')),
-                const PopupMenuItem(value: 'delete', child: Text('Törlés')),
-              ],
-            ),
+            trailing: (user != null && (user.role == 'admin' || user.id == review.userId))
+                ? PopupMenuButton<String>(
+                    onSelected: (val) {
+                      if (val == 'edit') {
+                        _showAddReviewDialog(context, ref, existingReview: review);
+                      } else if (val == 'delete') {
+                        _confirmDelete(context, ref, review.id);
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      const PopupMenuItem(value: 'edit', child: Text('Szerkesztés')),
+                      const PopupMenuItem(value: 'delete', child: Text('Törlés')),
+                    ],
+                  )
+                : null,
           ),
         );
       },

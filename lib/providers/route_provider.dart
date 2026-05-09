@@ -9,15 +9,16 @@ final routesProvider = FutureProvider<List<RouteModel>>((ref) async {
   return apiService.getRoutes();
 });
 
-class RouteFilterNotifier extends StateNotifier<String> {
-  RouteFilterNotifier() : super('all'); // 'all', 'tram', 'trolley', 'bus'
+class RouteFilterNotifier extends Notifier<String> {
+  @override
+  String build() => 'all'; // 'all', 'tram', 'trolley', 'bus'
   
   void setFilter(String filter) {
     state = filter;
   }
 }
 
-final routeFilterProvider = StateNotifierProvider<RouteFilterNotifier, String>((ref) {
+final routeFilterProvider = NotifierProvider<RouteFilterNotifier, String>(() {
   return RouteFilterNotifier();
 });
 

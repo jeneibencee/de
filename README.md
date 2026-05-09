@@ -21,17 +21,23 @@
 git clone https://github.com/mobil-alkalmazasfejlesztes-2026/projektmunka-jeneibencee.git
 cd projektmunka-jeneibencee
 
-# Flutter esetén:
+# Backend elindítása (új ablakban vagy háttérben):
+cd backend
+npm install
+npm start
+
+# Flutter alkalmazás futtatása (főkönyvtárban):
+cd ..
 flutter pub get
 flutter run
-
 ```
 
 ---
 
 ## 📱 Letöltés / Telepítés
 
-> _[Írd ide a letölthető APK/IPA fájl elérhetőségét, vagy a tesztelési csatorna linkjét, pl. Firebase App Distribution, TestFlight, GitHub Releases]_
+> Az elkészült telepítőfájl (APK) megtalálható a projekt mappájában a következő útvonalon:
+> `build/app/outputs/flutter-apk/app-release.apk`
 
 ---
 

@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../widgets/app_section_header.dart';
 import '../theme/design_tokens.dart';
+import '../providers/auth_provider.dart';
 import 'admin_routes_screen.dart';
+import 'login_screen.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authProvider);
+    final user = authState.user;
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -45,18 +51,43 @@ class SettingsScreen extends StatelessWidget {
                     subtitle: 'Forgalmi változások és hírek',
                     onTap: () {},
                   ),
-                  _buildSettingsTile(
-                    context,
-                    icon: Icons.admin_panel_settings_outlined,
-                    title: 'Adminisztráció',
-                    subtitle: 'Járatok szerkesztése (Diszpécser)',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => const AdminRoutesScreen()),
-                      );
-                    },
-                  ),
+                  if (user != null && user.role == 'admin')
+                    _buildSettingsTile(
+                      context,
+                      icon: Icons.admin_panel_settings_outlined,
+                      title: 'Adminisztráció',
+                      subtitle: 'Járatok szerkesztése (Diszpécser)',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const AdminRoutesScreen()),
+                        );
+                      },
+                    ),
+                  const Divider(),
+                  if (user == null)
+                    _buildSettingsTile(
+                      context,
+                      icon: Icons.login,
+                      title: 'Bejelentkezés',
+                      subtitle: 'Fiókhoz való hozzáférés',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const LoginScreen()),
+                        );
+                      },
+                    )
+                  else
+                    _buildSettingsTile(
+                      context,
+                      icon: Icons.logout,
+                      title: 'Kijelentkezés',
+                      subtitle: 'Bejelentkezve mint ${user.username}',
+                      onTap: () {
+                        ref.read(authProvider.notifier).logout();
+                      },
+                    ),
                   const Divider(),
                   _buildSettingsTile(
                     context,

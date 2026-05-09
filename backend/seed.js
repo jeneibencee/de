@@ -11,9 +11,10 @@ const seedDB = () => {
   console.log('Seeding database...');
   
   // Insert Users
+  const bcrypt = require('bcryptjs');
   const insertUser = db.prepare('INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, ?)');
-  insertUser.run('admin', 'admin@szemenet.hu', 'hashed_pass_mock', 'admin');
-  insertUser.run('utas1', 'utas@test.com', 'hashed_pass_mock', 'user');
+  insertUser.run('admin', 'admin@szemenet.hu', bcrypt.hashSync('admin123', 10), 'admin');
+  insertUser.run('utas1', 'utas@test.com', bcrypt.hashSync('utas123', 10), 'user');
 
   // Insert Routes
   const insertRoute = db.prepare('INSERT INTO routes (routeNumber, type, description) VALUES (?, ?, ?)');

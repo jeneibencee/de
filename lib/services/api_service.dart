@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import '../models/models.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
   final Dio _dio = Dio(BaseOptions(
@@ -9,6 +10,51 @@ class ApiService {
     connectTimeout: const Duration(seconds: 5),
     receiveTimeout: const Duration(seconds: 3),
   ));
+
+  ApiService() {
+    _dio.interceptors.add(InterceptorsWrapper(
+      onRequest: (options, handler) async {
+        final prefs = await SharedPreferences.getInstance();
+        final token = prefs.getString('auth_token');
+        if (token != null) {
+          options.headers['Authorization'] = 'Bearer $token';
+        }
+        return handler.next(options);
+      },
+    ));
+  }
+
+  // --- Auth ---
+  Future<Map<String, dynamic>> login(String email, String password) async {
+    try {
+      final response = await _dio.post('/auth/login', data: {
+        'email': email,
+        'password': password,
+      });
+      return response.data;
+    } catch (e) {
+      if (e is DioException && e.response != null) {
+        throw Exception(e.response?.data['error'] ?? 'Login failed');
+      }
+      throw Exception('Login failed: $e');
+    }
+  }
+
+  Future<Map<String, dynamic>> register(String username, String email, String password) async {
+    try {
+      final response = await _dio.post('/auth/register', data: {
+        'username': username,
+        'email': email,
+        'password': password,
+      });
+      return response.data;
+    } catch (e) {
+      if (e is DioException && e.response != null) {
+        throw Exception(e.response?.data['error'] ?? 'Registration failed');
+      }
+      throw Exception('Registration failed: $e');
+    }
+  }
 
   // --- Routes ---
   Future<List<RouteModel>> getRoutes() async {
