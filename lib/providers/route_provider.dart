@@ -22,7 +22,18 @@ final routeFilterProvider = NotifierProvider<RouteFilterNotifier, String>(() {
   return RouteFilterNotifier();
 });
 
-final searchStringProvider = StateProvider<String>((ref) => '');
+class SearchStringNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void setSearch(String search) {
+    state = search;
+  }
+}
+
+final searchStringProvider = NotifierProvider<SearchStringNotifier, String>(() {
+  return SearchStringNotifier();
+});
 
 final filteredRoutesProvider = Provider<AsyncValue<List<RouteModel>>>((ref) {
   final routesState = ref.watch(routesProvider);

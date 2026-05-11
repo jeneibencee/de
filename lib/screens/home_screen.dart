@@ -65,9 +65,9 @@ class HomeScreen extends ConsumerWidget {
   Widget _buildRouteSliverList(BuildContext context, List<RouteModel> routes) {
     return SliverPadding(
       padding: const EdgeInsets.symmetric(vertical: AppTokens.spacingS),
-      sliver: LayoutBuilder(
+      sliver: SliverLayoutBuilder(
         builder: (context, constraints) {
-          final bool isWideScreen = constraints.maxWidth > 600;
+          final bool isWideScreen = constraints.crossAxisExtent > 600;
 
           if (isWideScreen) {
             return SliverGrid(

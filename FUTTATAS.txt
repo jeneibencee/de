@@ -1,0 +1,21 @@
+=== SzeMenet Futtatási Útmutató ===
+
+1. LÉPÉS: BACKEND INDÍTÁSA
+Nyiss egy terminált, lépj be a backend mappába és indítsd el:
+cd backend
+npm start
+(Ezt hagyd futni végig!)
+
+2. LÉPÉS: TELEFON KAPCSOLAT (ADB REVERSE)
+Nyiss egy MÁSIK terminált, és futtasd ezt a pontos parancsot (másold ki):
+
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:3000 tcp:3000
+
+Ha nem ír ki hibát, akkor SIKERÜLT.
+
+3. LÉPÉS: AZ APP INDÍTÁSA
+Ugyanabban a terminálban (vagy egy újban) futtasd az appot:
+
+flutter run
+
+Ennyi az egész! Ha az app elindult, látni fogja a backendet.

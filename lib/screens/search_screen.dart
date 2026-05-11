@@ -57,7 +57,7 @@ class SearchScreen extends ConsumerWidget {
                 label: 'Járat keresése',
                 textField: true,
                 child: TextField(
-                  onChanged: (value) => ref.read(searchStringProvider.notifier).state = value,
+                  onChanged: (value) => ref.read(searchStringProvider.notifier).setSearch(value),
                   decoration: InputDecoration(
                     hintText: 'Járat szám vagy név...',
                     prefixIcon: const Icon(Icons.search),

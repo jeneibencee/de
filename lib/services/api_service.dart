@@ -5,8 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
   final Dio _dio = Dio(BaseOptions(
-    // Localhost on Windows web/desktop or Android emulator
-    baseUrl: kIsWeb ? 'http://127.0.0.1:3000/api' : 'http://10.0.2.2:3000/api',
+    // USB Debugging esetén az ADB port forwarding miatt a localhost tökéletesen működik!
+    baseUrl: 'http://127.0.0.1:3000/api',
     connectTimeout: const Duration(seconds: 5),
     receiveTimeout: const Duration(seconds: 3),
   ));

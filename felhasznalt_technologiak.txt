@@ -1,0 +1,23 @@
+SzeMenet Projekt - Felhasznált Technológiák és Eszközök
+
+Frontend (Mobil alkalmazás):
+- Keretrendszer: Flutter (Dart nyelven)
+- Állapotkezelés (State Management): Riverpod (flutter_riverpod) - a reaktív adatkezeléshez.
+- API kommunikáció: Dio - modern HTTP kliens a backenddel való kapcsolattartáshoz.
+- Helyi adattárolás: Shared Preferences - felhasználói beállítások és munkamenet tokenek mentéséhez.
+- Hitelesítés: JWT Decoder - a JSON Web Tokenek kezeléséhez és dekódolásához.
+- Design: Google Fonts (egyedi tipográfia) és Material Design komponensek.
+
+Backend:
+- Futtatókörnyezet: Node.js
+- Szerver keretrendszer: Express.js - a REST API végpontok kiszolgálásához.
+- Adatbázis: SQLite - könnyűsúlyú, fájlalapú relációs adatbázis.
+- Adatbázis kezelés: Node.js beépített 'node:sqlite' modulja (DatabaseSync).
+- Biztonság:
+    - bcryptjs: Felhasználói jelszavak biztonságos hasheléséhez.
+    - jsonwebtoken (JWT): Token alapú hitelesítés megvalósításához.
+    - CORS: A frontend és backend közötti biztonságos kereszt-lekérdezések engedélyezéséhez.
+
+Egyéb:
+- Verziókezelés: Git
+- API tesztelés: Az alkalmazás beépített szervizei és tesztkörnyezete.
